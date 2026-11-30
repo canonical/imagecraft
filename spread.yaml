@@ -233,12 +233,23 @@ prepare: |
   # The /snap directory does not exist in some environments
   [ ! -d /snap ] && ln -s /var/lib/snapd/snap /snap
 
-  snap install yq --devmode  # Disable confinement so we can read files from anywhere
+  retry_cmd() {
+    local attempt
+    for attempt in 1 2 3; do
+      if "$@"; then
+        return 0
+      fi
+      sleep $((attempt * 10))
+    done
+    return 1
+  }
+
+  retry_cmd snap install yq --devmode  # Disable confinement so we can read files from anywhere
 
   # Setup lxd
   tests.pkgs remove lxd
-  snap install multipass --channel=latest/stable
-  snap install lxd --channel=latest/stable
+  retry_cmd snap install multipass --channel=latest/stable
+  retry_cmd snap install lxd --channel=latest/stable
 
   # Hold snap refreshes for 24h.
   snap set system refresh.hold="$(date --date=tomorrow +%Y-%m-%dT%H:%M:%S%:z)"
