@@ -43,7 +43,7 @@ installs only the BIOS boot loader.
 
 
 Add boot loader packages
------------------------
+------------------------
 
 Include grub-pc-bin (alongside grub2-common and a kernel) using the
 ``overlay-packages`` key:
