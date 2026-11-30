@@ -39,10 +39,10 @@ Add a ``2M`` raw partition with the GPT BIOS boot GUID
 
 The root partition (with the ``system-data`` role) must use an ``ext3`` or ``ext4`` file
 system. If you omit an EFI System Partition from the ``structure`` key, Imagecraft
-installs only the BIOS bootloader.
+installs only the BIOS boot loader.
 
 
-Add bootloader packages
+Add boot loader packages
 -----------------------
 
 Include grub-pc-bin (alongside grub2-common and a kernel) using the
