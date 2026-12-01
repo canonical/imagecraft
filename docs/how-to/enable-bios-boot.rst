@@ -15,9 +15,8 @@ fallback alongside UEFI.
 Add a BIOS boot partition
 -------------------------
 
-Add a ``2M`` raw partition with the GPT BIOS boot GUID
-(``21686148-6449-6E6F-744E-656564454649``) to the ``structure`` key under
-``volumes``:
+Add a 2-mebibyte BIOS boot partition to the image's ``structure`` key, declared as
+follows:
 
 .. code-block:: yaml
     :caption: imagecraft.yaml
@@ -37,16 +36,18 @@ Add a ``2M`` raw partition with the GPT BIOS boot GUID
             role: system-data
             size: 3G
 
-The root partition (with the ``system-data`` role) must use an ``ext3`` or ``ext4`` file
-system. If you omit an EFI System Partition from the ``structure`` key, Imagecraft
-installs only the BIOS boot loader.
+For this to work, the root partition must have an ``ext3`` or ``ext4`` file system like
+the ``rootfs`` partition in the previous example.
+
+If you omit an EFI System Partition from the ``structure`` key, Imagecraft installs only
+the BIOS boot loader.
 
 
 Add boot loader packages
 ------------------------
 
-Include grub-pc-bin (alongside grub2-common and a kernel) using the
-``overlay-packages`` key:
+Alongside the grub2-common and kernel packages, install the grub-pc-bin package with
+the ``overlay-packages`` key:
 
 .. code-block:: yaml
     :caption: imagecraft.yaml
@@ -60,20 +61,20 @@ Include grub-pc-bin (alongside grub2-common and a kernel) using the
           - grub-pc-bin
           - linux-image-generic
 
-Keep shim-signed and grub-efi-amd64 if your volume also includes an EFI System
-Partition.
+If your image also has an EFI System Partition, you'll also need to install the
+shim-signed and grub-efi-amd64 packages here.
 
 
-Pack and verify the image
--------------------------
+Perform a test boot
+-------------------
 
-Run ``imagecraft pack`` in your project directory to build the disk image:
+Pack your image so you can perform a test boot:
 
 .. code-block:: bash
 
     imagecraft pack
 
-To verify that the image boots in legacy BIOS mode, run it with QEMU using its default
+To verify that the image boots in legacy BIOS mode, run it with QEMU and the default
 SeaBIOS firmware. Do not pass UEFI firmware drives:
 
 .. code-block:: bash
