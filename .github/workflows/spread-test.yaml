@@ -132,32 +132,36 @@ jobs:
               fi
           fi
 
-      - name: Run spread tests
+      - name: Prepare spread args
+        id: spread-args
         if: "!contains(github.event.pull_request.labels.*.name, 'Skip spread')"
         run: |
-          # Register a problem matcher to highlight spread failures
-          echo "::add-matcher::.github/spread-problem-matcher.json"
-
           BACKEND=openstack
-          SPREAD=spread
-
           if [[ "${{ matrix.arch }}" =~ arm ]]; then
             BACKEND=openstack-arm
           fi
 
-          # Save previous failed test results in FAILED_TESTS env var
           if [ -n "$FAILED_TESTS" ]; then
               RUN_TESTS="$FAILED_TESTS"
           else
               RUN_TESTS="$BACKEND:${{ matrix.tests }}"
           fi
-          # Run spread tests
-          # "pipefail" ensures that a non-zero status from the spread is
-          # propagated; and we use a subshell as this option could trigger
-          # undesired changes elsewhere
-          echo "Running command: $SPREAD $RUN_TESTS"
-          # shellcheck disable=SC2086 # $RUN_TESTS intentionally expands to multiple arguments
-          (set -o pipefail; $SPREAD $RUN_TESTS | tee spread.log)
+          echo "args=$RUN_TESTS" >> "$GITHUB_OUTPUT"
+
+      - name: Run spread tests
+        id: run-spread
+        if: "!contains(github.event.pull_request.labels.*.name, 'Skip spread')"
+        uses: canonical/starflow/run-spread@main
+        with:
+          args: ${{ steps.spread-args.outputs.args }}
+          junit-name: ${{ matrix.group }}
+
+      - name: Save spread log
+        if: always()
+        run: |
+          if [ -f "spread-${{ matrix.group }}.log" ]; then
+            cp "spread-${{ matrix.group }}.log" spread.log
+          fi
 
       - name: Discard spread workers
         if: always()
