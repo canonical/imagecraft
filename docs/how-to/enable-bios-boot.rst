@@ -1,15 +1,16 @@
 .. meta::
-    :description: Configure an amd64 Imagecraft project to use a BIOS boot partition on a GPT partition table for legacy BIOS boot.
+    :description: How to build legacy BIOS boot support into GPT-partitioned AMD64 images.
 
 
 .. _how-to-enable-bios-boot:
 
-Enable legacy BIOS boot on a GPT schema volume
-==============================================
+Support legacy BIOS boot in GPT-partitioned images
+==================================================
 
-You can configure an ``amd64`` Imagecraft project to boot from a GPT partition table
-using legacy BIOS firmware and GRUB. This works both for BIOS-only images and as a BIOS
-fallback alongside UEFI.
+If you're crafting a BIOS-only image or want a fallback for UEFI, you can build legacy
+BIOS boot support into your image. No action is needed to add this support into images
+partitioned with the MBR schema. But, for images partitioned with the GPT schema, you
+must add a BIOS boot partition to store grub in.
 
 
 Add a BIOS boot partition
