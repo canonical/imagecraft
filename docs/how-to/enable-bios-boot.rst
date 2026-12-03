@@ -10,7 +10,7 @@ Support legacy BIOS boot in GPT-partitioned images
 If you're crafting a BIOS-only image or want a fallback for UEFI, you can build legacy
 BIOS boot support into your image. No action is needed to add this support into images
 partitioned with the MBR schema. But, for images partitioned with the GPT schema, you
-must add a BIOS boot partition to store grub in.
+must add a BIOS boot partition to store GRUB in.
 
 
 Add a BIOS boot partition
