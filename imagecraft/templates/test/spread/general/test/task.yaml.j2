@@ -1,0 +1,6 @@
+summary: test the '{{ name }}' project
+
+execute: |
+  . "$IMAGECRAFT_VM_HELPERS"
+  test -f "$CRAFT_ARTIFACT"
+  echo "Artifact: $CRAFT_ARTIFACT ($CRAFT_ARTIFACT_ARCH / $CRAFT_ARTIFACT_FORMAT)"

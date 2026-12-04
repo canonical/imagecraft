@@ -1,0 +1,156 @@
+summary: Test imagecraft test with a functional LXD VM boot using lxc directly
+
+systems: [ubuntu-24.04-64]
+
+environment:
+  CRAFT_BUILD_ENVIRONMENT: lxd
+
+prepare: |
+  tests.pkgs install qemu-utils
+
+execute: |
+  mkdir -p test-lxd-proj
+  cd test-lxd-proj
+
+  imagecraft init --name=test-lxd-proj
+  imagecraft init --profile=test --name=test-lxd-proj
+  test -f imagecraft-test.yaml
+  test -f spread/general/test/task.yaml
+
+  cat <<'EOF' > imagecraft.yaml
+  name: test-lxd-proj
+  version: "0.1"
+  summary: LXD VM boot test
+  description: Bootable Ubuntu 24.04 image for LXD imagecraft test verification
+  base: bare
+  build-base: ubuntu@24.04
+  platforms:
+    amd64:
+  filesystems:
+    default:
+      - mount: /
+        device: (volume/pc/rootfs)
+      - mount: /boot/efi/
+        device: (volume/pc/efi)
+  parts:
+    rootfs:
+      plugin: mmdebstrap
+      mmdebstrap-variant: minbase
+      mmdebstrap-packages:
+        - ubuntu-server-minimal
+        - grub2-common
+        - shim-signed
+        - linux-image-generic
+        - lxd-agent-loader
+      override-build: |
+        craftctl default
+        mkdir -p "$CRAFT_PART_INSTALL/boot/efi"
+        echo "deb http://archive.ubuntu.com/ubuntu noble main" > "$CRAFT_PART_INSTALL/etc/apt/sources.list"
+      organize:
+        "*": (overlay)/
+    efi-packages:
+      plugin: nil
+      after: [rootfs]
+      overlay-packages:
+        - grub-efi-amd64
+        - grub-pc-bin
+    disable-cloud-init:
+      plugin: nil
+      after: [rootfs]
+      override-overlay: |
+        touch /etc/cloud/cloud-init.disabled
+    fstab:
+      plugin: nil
+      after: [rootfs]
+      overlay-script: |
+        cat <<'FSTAB' > "$CRAFT_OVERLAY/etc/fstab"
+        LABEL=writable	/	ext4	discard,errors=remount-ro	0	1
+        LABEL=UEFI	/boot/efi	vfat	umask=0077,x-systemd.device-timeout=300s	0 1
+        FSTAB
+    grub-menu:
+      plugin: nil
+      after: [rootfs]
+      override-overlay: |
+        cat <<'GRUB' > /etc/default/grub
+        GRUB_TIMEOUT=1
+        GRUB_TIMEOUT_STYLE=hidden
+        GRUB
+    sentinel-file:
+      plugin: nil
+      after: [rootfs]
+      override-overlay: |
+        echo "HELLO FROM IMAGECRAFT LXD" > /etc/imagecraft-sentinel
+  volumes:
+    pc:
+      schema: gpt
+      structure:
+        - name: biosboot
+          type: 21686148-6449-6E6F-744E-656564454649
+          size: 2M
+        - name: efi
+          type: C12A7328-F81F-11D2-BA4B-00A0C93EC93B
+          filesystem: vfat
+          role: system-boot
+          filesystem-label: UEFI
+          size: 256M
+        - name: rootfs
+          type: 0FC63DAF-8483-4772-8E79-3D69D8477DE4
+          filesystem: ext4
+          filesystem-label: writable
+          role: system-data
+          size: 3G
+  EOF
+
+  cat <<'EOF' > spread/general/test/task.yaml
+  summary: import and boot packed image in LXD VM using lxc directly
+  execute: |
+    test -f "$CRAFT_ARTIFACT"
+    test "$CRAFT_ARTIFACT_ARCH" = "$(dpkg --print-architecture)"
+    test "$CRAFT_ARTIFACT_FORMAT" = "raw"
+
+    ID="imagecraft-lxd-test-$(date +%s)-$$"
+    echo "$ID" > .lxd-id
+
+    qemu-img convert -f "$CRAFT_ARTIFACT_FORMAT" -O qcow2 "$CRAFT_ARTIFACT" disk.qcow2
+    LXD_ARCH=$(echo "$CRAFT_ARTIFACT_ARCH" | sed -e 's/amd64/x86_64/' -e 's/arm64/aarch64/')
+    printf 'architecture: %s\ncreation_date: %s\n' "$LXD_ARCH" "$(date +%s)" > metadata.yaml
+    tar -czf metadata.tar.gz metadata.yaml
+
+    lxc image import metadata.tar.gz disk.qcow2 --alias "$ID"
+    if ! lxc launch "$ID" "$ID" --vm -c boot.mode=uefi-nosecureboot 2>/dev/null; then
+      lxc launch "$ID" "$ID" --vm -c security.secureboot=false
+    fi
+
+    deadline=$((SECONDS + 180))
+    until lxc exec "$ID" -- cat /etc/imagecraft-sentinel 2>/dev/null | grep -q "HELLO FROM IMAGECRAFT LXD"; do
+      if [ "$SECONDS" -ge "$deadline" ]; then
+        echo "Timed out waiting for LXD VM guest agent" >&2
+        lxc console --show-log "$ID" || true
+        exit 1
+      fi
+      sleep 2
+    done
+
+    lxc exec "$ID" -- systemctl is-system-running --wait || true
+    lxc exec "$ID" -- uname -a
+  restore: |
+    if [ -f .lxd-id ]; then
+      ID=$(cat .lxd-id)
+      lxc delete --force "$ID" || true
+      lxc image delete "$ID" || true
+      rm -f .lxd-id
+    fi
+    rm -f disk.qcow2 metadata.yaml metadata.tar.gz
+  debug: |
+    if [ -f .lxd-id ]; then
+      lxc console --show-log "$(cat .lxd-id)" || true
+    fi
+  EOF
+
+  CI=1 imagecraft test --verbosity=verbose 2>&1 | MATCH "Successful tasks: 1"
+
+restore: |
+  if [ -d test-lxd-proj ]; then
+    (cd test-lxd-proj && imagecraft clean) || true
+  fi
+  rm -rf test-lxd-proj
