@@ -87,7 +87,10 @@ done
 echo "device=$device target=$target path=$path" >> %(shim_log)s
 case "$target" in
   device)
-    if [ "$path" = "/boot" ]; then echo "%(boot_device)s"; else echo "%(root_device)s"; fi
+    case "$path" in
+      /boot|/boot/*) echo "%(boot_device)s" ;;
+      *) echo "%(root_device)s" ;;
+    esac
     ;;
   fs) echo "ext2" ;;
   fs_uuid)
@@ -95,6 +98,29 @@ case "$target" in
     ;;
   drive) echo "(hd0)" ;;
   partmap) echo "%(partmap)s" ;;
+esac
+exit 0
+"""
+
+# Shim answering grub-mkrelpath queries inside the chroot. Without this,
+# grub-mkrelpath inspects /proc/self/mountinfo and leaks the host-side path
+# of bind-mounted partitions (such as a dedicated /boot prime directory).
+_GRUB_MKRELPATH_SHIM = """\
+#!/bin/sh
+path=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --*) shift ;;
+    -?) shift ;;
+    -V) shift ;;
+    *) path="$1"; shift ;;
+  esac
+done
+[ -n "$path" ] || exit 0
+resolved=$(readlink -m "$path" 2>/dev/null || readlink -f "$path" 2>/dev/null || echo "$path")
+case "$resolved" in
+  %(boot_cases)s/) echo "" ;;
+  *) echo "$resolved" ;;
 esac
 exit 0
 """
@@ -262,6 +288,9 @@ def generate_grub_cfg(
     probe_rel = require_chroot_binary(
         root_dir, "grub-probe", extra_search_dirs=extra_search_dirs
     )
+    mkrelpath_rel = require_chroot_binary(
+        root_dir, "grub-mkrelpath", extra_search_dirs=extra_search_dirs
+    )
 
     root_uuid_str = str(root_uuid)
     boot_uuid_str = str(boot_uuid or root_uuid)
@@ -300,13 +329,32 @@ def generate_grub_cfg(
         shim_path = Path(shim.name)
     shim_path.chmod(0o755)
 
+    boot_cases = (
+        '/boot) echo "" ;;\n  /boot/*) echo "${resolved#/boot}" ;;\n  '
+        if boot_dir is not None
+        else ""
+    )
+    mkrelpath_content = _GRUB_MKRELPATH_SHIM % {"boot_cases": boot_cases}
+    with tempfile.NamedTemporaryFile(
+        "w", prefix="imagecraft-grub-mkrelpath-shim-", suffix=".sh", delete=False
+    ) as mkrelpath_shim:
+        mkrelpath_shim.write(mkrelpath_content)
+        mkrelpath_shim_path = Path(mkrelpath_shim.name)
+    mkrelpath_shim_path.chmod(0o755)
+
     extra_mounts = [
         Mount(
             fstype=None,
             src=str(shim_path),
             relative_mountpoint=f"/{probe_rel}",
             options=["--bind"],
-        )
+        ),
+        Mount(
+            fstype=None,
+            src=str(mkrelpath_shim_path),
+            relative_mountpoint=f"/{mkrelpath_rel}",
+            options=["--bind"],
+        ),
     ]
     chroot = build_prime_chroot(
         root_dir,
@@ -323,6 +371,7 @@ def generate_grub_cfg(
         )
     finally:
         shim_path.unlink(missing_ok=True)
+        mkrelpath_shim_path.unlink(missing_ok=True)
         shim_log = root_dir / "tmp" / shim_log_name
         if shim_log.is_file():
             emit.debug(
