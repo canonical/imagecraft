@@ -45,6 +45,7 @@ apt = ["python-apt>=2.7.0;sys_platform=='linux'"]
 dev = [
   "build",
   "coverage[toml]~=7.4",
+  "craft-cli[pytest]>=3.5.0",
   "pytest~=9.0",
   "pytest-check>=2.4",
   "pytest-cov~=7.0",
