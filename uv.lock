@@ -611,6 +611,11 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/33/92/05eb42e09d833b977ddcaa1ff91f4d729d6e8aa286bbf91f462a6c2e1819/craft_cli-3.5.0-py3-none-any.whl", hash = "sha256:77259e16fe43ecc27971fef5c1062f56017d4594992d02b8add4e7675cf24ad8", size = 49298, upload-time = "2026-11-18T20:51:02.501Z" },
 ]
 
+[package.optional-dependencies]
+pytest = [
+    { name = "pytest" },
+]
+
 [[package]]
 name = "craft-grammar"
 version = "2.3.0"
@@ -868,6 +873,7 @@ apt = [
 dev = [
     { name = "build" },
     { name = "coverage", extra = ["toml"] },
+    { name = "craft-cli", extra = ["pytest"] },
     { name = "pytest" },
     { name = "pytest-check" },
     { name = "pytest-cov" },
@@ -958,6 +964,7 @@ provides-extras = ["apt"]
 dev = [
     { name = "build" },
     { name = "coverage", extras = ["toml"], specifier = "~=7.4" },
+    { name = "craft-cli", extras = ["pytest"], specifier = ">=3.5.0" },
     { name = "pytest", specifier = "~=9.0" },
     { name = "pytest-check", specifier = ">=2.4" },
     { name = "pytest-cov", specifier = "~=7.0" },
