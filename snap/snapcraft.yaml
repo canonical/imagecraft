@@ -183,6 +183,23 @@ parts:
   imagecraft-scripts:
     plugin: dump
     source: ./snap/local/
+
+  spread:
+    plugin: go
+    source: https://github.com/canonical/spread.git
+    source-commit: d6447c43754c8ca0741901e9db73d5fdb4d21c93
+    build-snaps:
+      - go
+    build-attributes:
+      - enable-patchelf
+    build-environment:
+      - CGO_ENABLED: 0
+      - GOFLAGS: -trimpath -ldflags=-w -ldflags=-s
+    organize:
+      bin/spread: libexec/imagecraft/craft.spread
+    stage:
+      - libexec/imagecraft/
+
   bash-completion:
     after: [imagecraft]
     plugin: nil

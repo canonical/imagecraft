@@ -19,6 +19,7 @@
 from typing import Any
 
 from craft_application import ServiceFactory
+from craft_application.commands import lifecycle
 from craft_cli import Dispatcher
 
 from imagecraft.application import Imagecraft
@@ -48,6 +49,9 @@ def register_services() -> None:
     ServiceFactory.register(
         "project", "ImagecraftProjectService", module="imagecraft.services.project"
     )
+    ServiceFactory.register(
+        "testing", "ImagecraftTestingService", module="imagecraft.services.testing"
+    )
 
 
 def _create_app() -> Imagecraft:
@@ -62,7 +66,9 @@ def _create_app() -> Imagecraft:
         app=APP_METADATA,
     )  # type: ignore[assignment]
 
-    return Imagecraft(app=APP_METADATA, services=services, extra_loggers={"imagecraft"})
+    app = Imagecraft(app=APP_METADATA, services=services, extra_loggers={"imagecraft"})
+    app.add_command_group("Lifecycle", [lifecycle.TestCommand])
+    return app
 
 
 def get_app_info() -> tuple[Dispatcher, dict[str, Any]]:

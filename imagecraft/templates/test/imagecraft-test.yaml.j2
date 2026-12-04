@@ -1,0 +1,34 @@
+backends:
+  craft:
+    type: craft
+    systems:
+      - ubuntu-24.04:
+      #- ubuntu-22.04:
+
+suites:
+  spread/general/:
+    summary: General integration tests
+
+    prepare: |
+      ARCH=$(dpkg --print-architecture)
+      PACKAGES="qemu-utils mtools dosfstools xorriso dnsmasq socat jq ffmpeg"
+      if [ "$ARCH" = "amd64" ]; then
+        PACKAGES="$PACKAGES qemu-system-x86 ovmf"
+      elif [ "$ARCH" = "arm64" ]; then
+        PACKAGES="$PACKAGES qemu-system-arm qemu-efi-aarch64"
+      fi
+      DEBIAN_FRONTEND=noninteractive apt-get update
+      DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends $PACKAGES
+
+    restore-each: |
+      . "$IMAGECRAFT_VM_HELPERS"
+      vm.purge
+
+    debug-each: |
+      . "$IMAGECRAFT_VM_HELPERS"
+      vm.logs
+
+exclude:
+  - .git
+
+kill-timeout: 1h
