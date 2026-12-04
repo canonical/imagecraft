@@ -134,7 +134,6 @@ jobs:
 
       - name: Prepare spread args
         id: spread-args
-        if: "!contains(github.event.pull_request.labels.*.name, 'Skip spread')"
         run: |
           BACKEND=openstack
           if [[ "${{ matrix.arch }}" =~ arm ]]; then
@@ -150,7 +149,6 @@ jobs:
 
       - name: Run spread tests
         id: run-spread
-        if: "!contains(github.event.pull_request.labels.*.name, 'Skip spread')"
         uses: canonical/starflow/run-spread@main
         with:
           args: ${{ steps.spread-args.outputs.args }}
