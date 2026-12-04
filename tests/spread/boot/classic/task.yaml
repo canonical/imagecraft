@@ -5,6 +5,8 @@ systems: [ubuntu-24.04-64, ubuntu-24.04-arm-64]
 environment:
   BOOT_METHOD/efi: efi
   BOOT_METHOD/bios: bios
+  BOOT_PARTITION/single: single
+  BOOT_PARTITION/dedicated: dedicated
 
 prepare: |
   ARCH=$(dpkg --print-architecture)
@@ -17,6 +19,11 @@ prepare: |
   else
     echo "Unsupported arch: $ARCH"
     exit 1
+  fi
+
+  if [ "$BOOT_PARTITION" = "dedicated" ]; then
+    cp imagecraft.yaml imagecraft-single.yaml
+    cp imagecraft-boot-partition.yaml imagecraft.yaml
   fi
 
 execute: |
@@ -75,6 +82,9 @@ execute: |
 
 restore: |
   imagecraft clean --destructive-mode || true
+  if [ -f imagecraft-single.yaml ]; then
+    mv imagecraft-single.yaml imagecraft.yaml
+  fi
   rm -f pc.img output.log /tmp/uefi_vars.fd
 
 debug: |
