@@ -1144,6 +1144,8 @@ vm.wait() {
       }
       sleep 0.2
     done
+    _vm_finalize_recording "$state_dir"
+    rm -f "$state_dir/qemu.pid"
     ;;
   reboot)
     local qmp_wait_sock
