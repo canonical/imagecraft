@@ -15,6 +15,7 @@
 # with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Unit tests for grub.cfg post-processing and the grub-probe shim."""
 
+import os
 import subprocess
 import uuid
 from pathlib import Path
@@ -22,7 +23,7 @@ from pathlib import Path
 import pytest
 from imagecraft import errors
 from imagecraft.pack.bootloader.mkconfig import (
-    _GRUB_MKRELPATH_SHIM,
+    _GRUB_MKRELPATH_SHIM_PATH,
     _GRUB_PROBE_SHIM,
     _fs_internal_path,
     _generate_grub_cfg_in_chroot,
@@ -257,18 +258,19 @@ class TestMkrelpathShim:
             (True, "/usr/share/grub/unicode.pf2", "/usr/share/grub/unicode.pf2"),
         ],
     )
-    def test_mkrelpath_answers(self, tmp_path, dedicated_boot, path, expected):
-        boot_cases = (
-            '/boot) echo "" ;;\n  /boot/*) echo "${resolved#/boot}" ;;\n  '
-            if dedicated_boot
-            else ""
-        )
-        shim = tmp_path / "grub-mkrelpath"
-        shim.write_text(_GRUB_MKRELPATH_SHIM % {"boot_cases": boot_cases})
-        shim.chmod(0o755)
+    def test_mkrelpath_answers(self, dedicated_boot, path, expected):
+        env = dict(os.environ)
+        if dedicated_boot:
+            env["IMAGECRAFT_DEDICATED_BOOT"] = "1"
+        else:
+            env.pop("IMAGECRAFT_DEDICATED_BOOT", None)
 
         res = subprocess.run(
-            [str(shim), path], capture_output=True, text=True, check=True
+            [str(_GRUB_MKRELPATH_SHIM_PATH), path],
+            capture_output=True,
+            text=True,
+            env=env,
+            check=True,
         )
         assert res.stdout.rstrip("\n") == expected
 
@@ -278,12 +280,11 @@ class TestMkrelpathShim:
         link = tmp_path / "link"
         link.symlink_to("target")
 
-        shim = tmp_path / "grub-mkrelpath"
-        shim.write_text(_GRUB_MKRELPATH_SHIM % {"boot_cases": ""})
-        shim.chmod(0o755)
-
         res = subprocess.run(
-            [str(shim), str(link)], capture_output=True, text=True, check=True
+            [str(_GRUB_MKRELPATH_SHIM_PATH), str(link)],
+            capture_output=True,
+            text=True,
+            check=True,
         )
         assert res.stdout.rstrip("\n") == str(target)
 
@@ -360,11 +361,12 @@ class TestGenerateGrubCfg:
         assert existing_log.read_text() == "PREEXISTING_LOG_CONTENT"
 
         extra_mounts = mock_chroot.call_args.kwargs["extra_mounts"]
-        mountpoints = {m._relative_mountpoint for m in extra_mounts}
-        assert "/usr/sbin/grub-probe" in mountpoints
-        assert "/usr/bin/grub-mkrelpath" in mountpoints
-        for m in extra_mounts:
-            assert not Path(m._src).exists()
+        mount_by_target = {m._relative_mountpoint: Path(m._src) for m in extra_mounts}
+        assert "/usr/sbin/grub-probe" in mount_by_target
+        assert "/usr/bin/grub-mkrelpath" in mount_by_target
+        assert not mount_by_target["/usr/sbin/grub-probe"].exists()
+        assert mount_by_target["/usr/bin/grub-mkrelpath"] == _GRUB_MKRELPATH_SHIM_PATH
+        assert _GRUB_MKRELPATH_SHIM_PATH.is_file()
 
 
 class TestRenderEarlyCfg:

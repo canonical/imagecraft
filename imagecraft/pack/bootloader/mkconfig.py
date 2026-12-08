@@ -102,32 +102,15 @@ esac
 exit 0
 """
 
-# Shim answering grub-mkrelpath queries inside the chroot. Without this,
-# grub-mkrelpath inspects /proc/self/mountinfo and leaks the host-side path
-# of bind-mounted partitions (such as a dedicated /boot prime directory).
-_GRUB_MKRELPATH_SHIM = """\
-#!/bin/sh
-path=""
-while [ $# -gt 0 ]; do
-  case "$1" in
-    --*) shift ;;
-    -?) shift ;;
-    -V) shift ;;
-    *) path="$1"; shift ;;
-  esac
-done
-[ -n "$path" ] || exit 0
-resolved=$(readlink -m "$path" 2>/dev/null || readlink -f "$path" 2>/dev/null || echo "$path")
-case "$resolved" in
-  %(boot_cases)s/) echo "" ;;
-  *) echo "$resolved" ;;
-esac
-exit 0
-"""
+_GRUB_MKRELPATH_SHIM_PATH = Path(__file__).parent / "grub-mkrelpath-shim.sh"
 
 
 def _generate_grub_cfg_in_chroot(
-    *, grub_defaults: str, root_uuid: str, boot_uuid: str | None
+    *,
+    grub_defaults: str,
+    root_uuid: str,
+    boot_uuid: str | None,
+    dedicated_boot: bool = False,
 ) -> str:
     """Generate grub.cfg inside the chroot and return mkconfig's output.
 
@@ -169,7 +152,10 @@ def _generate_grub_cfg_in_chroot(
         created.append(by_uuid_boot)
     try:
         Path("/boot/grub").mkdir(parents=True, exist_ok=True)
-        proc = run_checked(["grub-mkconfig", "-o", "/boot/grub/grub.cfg"])
+        extra_env = {"IMAGECRAFT_DEDICATED_BOOT": "1"} if dedicated_boot else None
+        proc = run_checked(
+            ["grub-mkconfig", "-o", "/boot/grub/grub.cfg"], extra_env=extra_env
+        )
         return (proc.stdout + proc.stderr).strip()
     finally:
         for path in created:
@@ -329,19 +315,6 @@ def generate_grub_cfg(
         shim_path = Path(shim.name)
     shim_path.chmod(0o755)
 
-    boot_cases = (
-        '/boot) echo "" ;;\n  /boot/*) echo "${resolved#/boot}" ;;\n  '
-        if boot_dir is not None
-        else ""
-    )
-    mkrelpath_content = _GRUB_MKRELPATH_SHIM % {"boot_cases": boot_cases}
-    with tempfile.NamedTemporaryFile(
-        "w", prefix="imagecraft-grub-mkrelpath-shim-", suffix=".sh", delete=False
-    ) as mkrelpath_shim:
-        mkrelpath_shim.write(mkrelpath_content)
-        mkrelpath_shim_path = Path(mkrelpath_shim.name)
-    mkrelpath_shim_path.chmod(0o755)
-
     extra_mounts = [
         Mount(
             fstype=None,
@@ -351,7 +324,7 @@ def generate_grub_cfg(
         ),
         Mount(
             fstype=None,
-            src=str(mkrelpath_shim_path),
+            src=str(_GRUB_MKRELPATH_SHIM_PATH),
             relative_mountpoint=f"/{mkrelpath_rel}",
             options=["--bind"],
         ),
@@ -368,10 +341,10 @@ def generate_grub_cfg(
             grub_defaults=grub_defaults,
             root_uuid=root_uuid_str,
             boot_uuid=boot_uuid_str if boot_uuid is not None else None,
+            dedicated_boot=boot_dir is not None,
         )
     finally:
         shim_path.unlink(missing_ok=True)
-        mkrelpath_shim_path.unlink(missing_ok=True)
         shim_log = root_dir / "tmp" / shim_log_name
         if shim_log.is_file():
             emit.debug(
