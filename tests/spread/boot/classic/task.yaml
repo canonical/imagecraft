@@ -4,9 +4,13 @@ systems: [ubuntu-24.04-64, ubuntu-24.04-arm-64]
 
 environment:
   BOOT_METHOD/efi: efi
+  BOOT_PARTITION/efi: single
   BOOT_METHOD/bios: bios
-  BOOT_PARTITION/single: single
-  BOOT_PARTITION/dedicated: dedicated
+  BOOT_PARTITION/bios: single
+  BOOT_METHOD/efi_dedicated: efi
+  BOOT_PARTITION/efi_dedicated: dedicated
+  BOOT_METHOD/bios_dedicated: bios
+  BOOT_PARTITION/bios_dedicated: dedicated
 
 prepare: |
   ARCH=$(dpkg --print-architecture)
