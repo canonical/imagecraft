@@ -21,6 +21,10 @@ execute: |
     echo "Skipping because multipass doesn't have a resolute VM"
     exit 0
   fi
+  if [[ "${CRAFT_BUILD_ENVIRONMENT}" == "multipass" && "${VERSION_CODENAME}" == "stonking" ]]; then
+    echo "Skipping because multipass doesn't have a stonking VM"
+    exit 0
+  fi
 
   imagecraft pack --verbose --ignore=unmaintained
   test -f disk.img
