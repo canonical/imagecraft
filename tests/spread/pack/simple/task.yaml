@@ -13,16 +13,8 @@ prepare: |
 
 execute: |
   . /etc/os-release
-  if [[ "${CRAFT_BUILD_ENVIRONMENT}" == "multipass" && "${VERSION_CODENAME}" == "questing" ]]; then
-    echo "Skipping because multipass doesn't have a questing VM"
-    exit 0
-  fi
-  if [[ "${CRAFT_BUILD_ENVIRONMENT}" == "multipass" && "${VERSION_CODENAME}" == "resolute" ]]; then
-    echo "Skipping because multipass doesn't have a resolute VM"
-    exit 0
-  fi
-  if [[ "${CRAFT_BUILD_ENVIRONMENT}" == "multipass" && "${VERSION_CODENAME}" == "stonking" ]]; then
-    echo "Skipping because multipass doesn't have a stonking VM"
+  if [[ "${CRAFT_BUILD_ENVIRONMENT}" == "multipass" && "${VERSION_CODENAME}" =~ ^(questing|stonking)$ ]]; then
+    echo "Skipping because multipass doesn't have a ${VERSION_CODENAME} VM"
     exit 0
   fi
 
