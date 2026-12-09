@@ -18,7 +18,7 @@
 
 import hashlib
 from pathlib import Path
-from typing import cast
+from typing import cast, override
 
 import craft_platforms
 from craft_application import LifecycleService
@@ -28,7 +28,6 @@ from craft_parts.executor.errors import EnvironmentChangedError
 from craft_parts.infos import ProjectInfo
 from craft_parts.plugins import Plugin
 from craft_parts.plugins.plugins import PluginGroup
-from typing_extensions import override
 
 from imagecraft import models, plugins
 from imagecraft.services.image import ImageService

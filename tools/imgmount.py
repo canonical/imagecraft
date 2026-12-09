@@ -131,7 +131,7 @@ class ImageFile:
             try:
                 if self.image_file.samefile(Path(loop_device["back-file"])):
                     yield loop_device
-            except FileNotFoundError:  # noqa: PERF203
+            except FileNotFoundError:
                 continue
 
     def detach_loopdevs(self) -> None:

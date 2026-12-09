@@ -15,14 +15,13 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 from pathlib import Path
-from typing import Literal
+from typing import Literal, override
 
 import pytest
 from craft_parts import plugins
 from craft_parts.plugins import Plugin, PluginProperties
 from imagecraft import application
 from imagecraft.plugins import get_app_plugins
-from typing_extensions import override
 
 from tests.conftest import is_noble
 
