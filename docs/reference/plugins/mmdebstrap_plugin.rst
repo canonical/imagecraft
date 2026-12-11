@@ -1,3 +1,7 @@
+.. meta::
+    :description: Reference for the mmdebstrap plugin, which bootstraps a Debian root
+                  file system.
+
 .. _reference-mmdebstrap-plugin:
 
 mmdebstrap plugin
@@ -44,13 +48,25 @@ mmdebstrap-packages
 Individual packages to install in the file system. These are installed in addition
 to those set by ``mmdebstrap-variant``.
 
+mmdebstrap-components
+~~~~~~~~~~~~~~~~~~~~~
+
+**Type** list of strings
+
+Archive components to use while bootstrapping. Names are lowercase,
+such as ``main``, ``universe``, ``restricted`` and ``multiverse``.
+
+If this key is unset, ``mmdebstrap`` keeps its own default and only uses ``main``.
+Set it when a package you list in ``mmdebstrap-packages`` is published in another
+component. ``main`` is not implied, so include it when you still want packages from
+``main``.
 
 How it works
 ------------
 
 During the build step, the plugin performs the following actions:
 
-1. Runs ``mmdebstrap`` with the specified suite, variant and packages.
+1. Runs ``mmdebstrap`` with the specified suite, variant, components and packages.
 2. Removes files from ``/dev/*`` to avoid stalling final build.
 3. Removes default sources configuration files (``/etc/apt/sources.list`` and
    ``/etc/apt/sources.list.d/*``) to allow for custom repository configuration.
@@ -74,6 +90,20 @@ file system with curl installed:
        plugin: mmdebstrap
        mmdebstrap-suite: noble
        mmdebstrap-packages: ["curl"]
+       organize:
+         '*': (overlay)/
+
+``cowsay`` is published in ``universe``, so that component has to be listed.
+``main`` is included as well, because setting this key replaces the default:
+
+.. code-block:: yaml
+
+   parts:
+     rootfs:
+       plugin: mmdebstrap
+       mmdebstrap-suite: noble
+       mmdebstrap-components: [main, universe]
+       mmdebstrap-packages: ["cowsay"]
        organize:
          '*': (overlay)/
 
