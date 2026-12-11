@@ -13,11 +13,13 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import multiprocessing
+import re
 import subprocess
 from pathlib import Path
 from unittest.mock import ANY, call
 
 import pytest
+from craft_cli.pytest_plugin import raises_craft_error
 from imagecraft import errors
 from imagecraft.pack.chroot import Chroot, Mount, _runner, build_prime_chroot
 
@@ -85,15 +87,18 @@ class TestChroot:
 
         chroot = Chroot(path=new_root, mounts=mounts)
 
-        with pytest.raises(errors.ChrootMountError) as raised:
+        with raises_craft_error(
+            errors.ChrootMountError,
+            match="^"
+            + re.escape(
+                f"Failed to mount on {new_dir}/dir1/inexistent: mountpoint does not exist."
+            )
+            + "$",
+        ):
             chroot.execute(
                 target=target_func,
                 content="content",
             )
-        assert (
-            str(raised.value)
-            == f"Failed to mount on {new_dir}/dir1/inexistent: mountpoint does not exist."
-        )
 
         assert mock_process.mock_calls == [
             call(
@@ -135,18 +140,20 @@ class TestChroot:
 
         chroot = Chroot(path=new_root, mounts=mounts)
 
-        with pytest.raises(errors.ChrootExecutionError) as raised:
+        # Both valid mount points fail to unmount, so both attempts are reported.
+        umount_failure = (
+            "Command '['some', 'command']' returned non-zero exit status 42. "
+            "(unable to umount)"
+        )
+        with raises_craft_error(
+            errors.ChrootExecutionError,
+            match=r"^Failed to clean chroot$",
+            details="^" + re.escape(f"{umount_failure}\n{umount_failure}") + "$",
+        ):
             chroot.execute(
                 target=target_func,
                 content="content",
             )
-        assert str(raised.value) == "Failed to clean chroot"
-        # Check a umount attempt happen for every valid mountpoints (2)
-        assert (
-            raised.value.details
-            == """Command '['some', 'command']' returned non-zero exit status 42. (unable to umount)
-Command '['some', 'command']' returned non-zero exit status 42. (unable to umount)"""
-        )
 
         assert mock_process.mock_calls == [
             call(
@@ -302,9 +309,12 @@ class TestMount:
 
         mount = Mount(fstype=None, src="source", relative_mountpoint="/destination")
 
-        with pytest.raises(errors.ChrootMountError) as raised:
+        with raises_craft_error(
+            errors.ChrootMountError,
+            match="^"
+            + re.escape(
+                f"Failed to mount on {new_dir}/inexistent/destination: mountpoint does not exist."
+            )
+            + "$",
+        ):
             mount.mount(base_path=new_dir / "inexistent")
-        assert (
-            str(raised.value)
-            == f"Failed to mount on {new_dir}/inexistent/destination: mountpoint does not exist."
-        )
