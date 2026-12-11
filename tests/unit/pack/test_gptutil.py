@@ -16,6 +16,7 @@ from subprocess import CompletedProcess
 
 import pytest
 from craft_cli.errors import CraftError
+from craft_cli.pytest_plugin import raises_craft_error
 from imagecraft.models import GPTVolume
 from imagecraft.pack import diskutil, gptutil
 
@@ -128,13 +129,12 @@ def test_create_sfdisk_lines(header, partitions, expected):
 
 
 def test_create_gpt_layout_unsupported_sector_size(tmp_path, volume):
-    with pytest.raises(CraftError) as e:
+    with raises_craft_error(CraftError, match=r"^Unsupported disk sector size: 1024$"):
         gptutil._create_gpt_layout(
             imagepath=tmp_path,
             sector_size=1024,
             layout=volume,
         )
-    assert "Unsupported disk sector size: 1024" in str(e)
 
 
 def test_create_empty_gpt_image(mocker, volume, tmp_path):
@@ -257,7 +257,7 @@ def test_get_partition_size_sectors(tmp_path, partname, expected):
 
 @pytest.mark.usefixtures("fake_sfdisk")
 def test_get_partition_size_sectors_unknown_name(tmp_path):
-    with pytest.raises(CraftError, match="No partition named nope"):
+    with raises_craft_error(CraftError, match="No partition named nope"):
         gptutil.get_partition_size_sectors(tmp_path, "nope")
 
 
@@ -277,7 +277,7 @@ def test_get_partition_size_sectors_by_number(tmp_path, partnum, expected):
 @pytest.mark.parametrize("partnum", [0, 3, -1])
 def test_get_partition_info_by_number_out_of_range(tmp_path, partnum):
     """Partition numbers are 1-based, so 0 and len+1 are both out of range."""
-    with pytest.raises(CraftError, match=f"No partition number {partnum}"):
+    with raises_craft_error(CraftError, match=f"No partition number {partnum}"):
         gptutil.get_partition_sector_offset_by_number(tmp_path, partnum)
 
 
@@ -307,13 +307,13 @@ def fake_sfdisk_empty(mocker):
 
 @pytest.mark.usefixtures("fake_sfdisk_empty")
 def test_get_partition_size_sectors_empty_table(tmp_path):
-    with pytest.raises(CraftError, match="No partition named rootfs"):
+    with raises_craft_error(CraftError, match="No partition named rootfs"):
         gptutil.get_partition_size_sectors(tmp_path, "rootfs")
 
 
 @pytest.mark.usefixtures("fake_sfdisk_empty")
 def test_get_partition_size_sectors_by_number_empty_table(tmp_path):
-    with pytest.raises(CraftError, match="No partition number 1"):
+    with raises_craft_error(CraftError, match="No partition number 1"):
         gptutil.get_partition_size_sectors_by_number(tmp_path, 1)
 
 
@@ -366,7 +366,7 @@ def test_get_partition_sector_offset_by_number_sparse(tmp_path, partnum, expecte
 @pytest.mark.usefixtures("fake_sfdisk_sparse")
 @pytest.mark.parametrize("partnum", [1, 3, 4])
 def test_get_partition_info_by_number_sparse_unused(tmp_path, partnum):
-    with pytest.raises(CraftError, match=f"No partition number {partnum}"):
+    with raises_craft_error(CraftError, match=f"No partition number {partnum}"):
         gptutil.get_partition_size_sectors_by_number(tmp_path, partnum)
 
 
@@ -382,16 +382,15 @@ def test_verify_partition_tables(mocker, tmp_path):
         autospec=True,
         side_effect=[fake_result],
     )
-    with pytest.raises(CraftError) as e:
+    with raises_craft_error(
+        CraftError,
+        match=r"^There may be a problem with the partition table of the generated disk image\.$",
+        details=(
+            r"^The backup GPT table is corrupt, but the primary appears OK, "
+            r"so that will be used\.$"
+        ),
+    ):
         gptutil.verify_partition_tables(tmp_path)
-    assert (
-        str(e.value)
-        == "There may be a problem with the partition table of the generated disk image."
-    )
-    assert (
-        e.value.details
-        == "The backup GPT table is corrupt, but the primary appears OK, so that will be used."
-    )
 
 
 _SECTOR = gptutil.SECTOR_SIZE_512
@@ -465,5 +464,5 @@ def test_get_partition_slices_unnumbered_partition_absent(
     """A partition slot not present in the table raises CraftError."""
     request.getfixturevalue(fixture_name)
     layout = GPTVolume.unmarshal(_TWO_PART_GPT)
-    with pytest.raises(CraftError, match="No partition number 1 in"):
+    with raises_craft_error(CraftError, match="No partition number 1 in"):
         gptutil.get_partition_slices(tmp_path, layout)
