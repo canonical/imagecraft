@@ -17,11 +17,10 @@
 """The uc-prepare plugin."""
 
 import shlex
-from typing import Literal, cast
+from typing import Literal, Self, cast, override
 
 from craft_parts.plugins import Plugin, PluginProperties
 from pydantic import field_validator, model_validator
-from typing_extensions import Self, override
 
 from ._utils import resolve_snap, validate_snap_refs
 

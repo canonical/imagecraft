@@ -124,14 +124,14 @@ VolumeName = typing.Annotated[
 ]
 
 
-class MBRPartitionType(str, enum.Enum):
+class MBRPartitionType(enum.StrEnum):
     """Supported MBR volume types."""
 
     FAT32 = "0C"
     LINUX = "83"
 
 
-class GptType(str, enum.Enum):
+class GptType(enum.StrEnum):
     """Supported GUID Partition types."""
 
     LINUX_DATA = "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
@@ -172,7 +172,7 @@ class FileSystem(enum.Enum):
     """No filesystem (unformatted raw partition)."""
 
 
-class Role(str, enum.Enum):
+class Role(enum.StrEnum):
     """Role describes the purpose of a given partition."""
 
     SYSTEM_DATA = "system-data"
@@ -363,7 +363,7 @@ class GPTStructureItem(StructureItem):
         return value
 
 
-class PartitionSchema(str, enum.Enum):
+class PartitionSchema(enum.StrEnum):
     """Supported partition schemas."""
 
     GPT = "gpt"

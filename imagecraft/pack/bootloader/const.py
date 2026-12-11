@@ -21,7 +21,7 @@ from typing import Final
 from craft_platforms import DebianArchitecture
 
 
-class BootMethod(str, enum.Enum):
+class BootMethod(enum.StrEnum):
     """The resolved boot method for a target image."""
 
     EFI = "efi"
@@ -34,7 +34,7 @@ class BootMethod(str, enum.Enum):
     """No bootloader to install (unsupported arch/schema or no boot partition)."""
 
 
-class EfiTier(str, enum.Enum):
+class EfiTier(enum.StrEnum):
     """Resolution tier used to install the EFI bootloader."""
 
     SIGNED = "signed"

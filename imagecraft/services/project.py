@@ -14,12 +14,11 @@
 
 """Imagecraft Project service."""
 
-from typing import Any, cast
+from typing import Any, cast, override
 
 import craft_cli
 import craft_platforms
 from craft_application import ProjectService
-from typing_extensions import override
 
 from imagecraft import grammar
 from imagecraft.models import VolumeFilesystemsModel

@@ -148,7 +148,7 @@ class ImageService(AppService):
             for name, vdev in new_managers.items():
                 try:
                     vdev.unmount()
-                except Exception:  # noqa: BLE001, PERF203
+                except Exception:  # noqa: BLE001
                     # Retain the manager so detach_images()/atexit can retry
                     # the devices it could not unmount.
                     self._vdev_managers[name] = vdev
@@ -173,7 +173,7 @@ class ImageService(AppService):
             try:
                 vdev.unmount()
                 del self._vdev_managers[name]
-            except Exception as err:  # noqa: BLE001, PERF203
+            except Exception as err:  # noqa: BLE001
                 with contextlib.suppress(Exception):
                     emit.warning(
                         f"Failed to unmount the virtual devices of {name}: {err}"

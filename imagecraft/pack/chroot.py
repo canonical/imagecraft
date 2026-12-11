@@ -159,7 +159,7 @@ class Chroot:
         for entry in reversed(self.mounts):
             try:
                 entry.umount()
-            except subprocess.CalledProcessError as err:  # noqa: PERF203
+            except subprocess.CalledProcessError as err:
                 msg = str(err)
                 if err.stderr:
                     msg += f" ({err.stderr.strip()!s})"

@@ -20,7 +20,7 @@ This module defines a imagecraft.yaml file, exportable to a JSON schema.
 """
 
 import typing
-from typing import Annotated, Any, Literal, Self
+from typing import Annotated, Any, Literal, Self, override
 
 from craft_application.errors import CraftValidationError
 from craft_application.models import CraftBaseModel
@@ -34,7 +34,6 @@ from pydantic import (
     Field,
     model_validator,
 )
-from typing_extensions import override
 
 from imagecraft.models.volume import (
     StructureItem,

@@ -16,9 +16,10 @@
 
 """Main Imagecraft Application."""
 
+from typing import override
+
 from craft_application import Application, AppMetadata
 from craft_parts.plugins.plugins import PluginType
-from typing_extensions import override
 
 from imagecraft import plugins
 from imagecraft.models import project

@@ -18,11 +18,10 @@ import contextlib
 import os
 from collections.abc import Iterable, Mapping
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, cast, override
 
 from craft_application import PackageService, models, util
 from craft_cli import CraftError, emit
-from typing_extensions import override
 
 from imagecraft.models import (
     FileSystem,

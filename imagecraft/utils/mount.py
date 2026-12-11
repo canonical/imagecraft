@@ -335,7 +335,7 @@ class VirtualDeviceManager:
                     err_msg=f"Failed to unmount virtual device {part_file}",
                 )
                 part_file.unlink(missing_ok=True)
-            except Exception as err:  # noqa: BLE001, PERF203
+            except Exception as err:  # noqa: BLE001
                 # Leave the device registered so a later unmount() retries it.
                 unmount_errors.append(err)
             else:
@@ -688,7 +688,7 @@ class CompositeMount(BaseMount):
         while self._mounted_stack:
             try:
                 self._mounted_stack.pop().unmount(lazy=lazy)
-            except Exception as err:  # noqa: BLE001, PERF203
+            except Exception as err:  # noqa: BLE001
                 errors_encountered.append(err)
 
         self._cleanup()
