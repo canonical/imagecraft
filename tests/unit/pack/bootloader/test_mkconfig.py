@@ -15,6 +15,7 @@
 # with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Unit tests for grub.cfg post-processing and the grub-probe shim."""
 
+import os
 import subprocess
 import uuid
 from pathlib import Path
@@ -22,6 +23,7 @@ from pathlib import Path
 import pytest
 from imagecraft import errors
 from imagecraft.pack.bootloader.mkconfig import (
+    _GRUB_MKRELPATH_SHIM_PATH,
     _GRUB_PROBE_SHIM,
     _fs_internal_path,
     _generate_grub_cfg_in_chroot,
@@ -216,9 +218,14 @@ class TestProbeShim:
                 [str(shim), *args], capture_output=True, text=True, check=False
             )
 
-        # Device resolution distinguishes / from /boot.
+        # Device resolution distinguishes / from /boot and /boot/*.
         assert probe("--target=device", "/").stdout.strip() == "/image"
         assert probe("--target=device", "/boot").stdout.strip() == "/image-boot"
+        assert (
+            probe("--target=device", "/boot/grub/unicode.pf2").stdout.strip()
+            == "/image-boot"
+        )
+        assert probe("--target=device", "/booted/foo").stdout.strip() == "/image"
         # fs_uuid is keyed by device.
         assert probe("--device", "/image", "--target=fs_uuid").stdout.strip() == str(
             root_uuid
@@ -232,6 +239,54 @@ class TestProbeShim:
         empty = probe("--device", "/image", "--target=abstraction")
         assert empty.returncode == 0
         assert empty.stdout == ""
+
+
+class TestMkrelpathShim:
+    @pytest.mark.parametrize(
+        ("dedicated_boot", "path", "expected"),
+        [
+            (False, "/", ""),
+            (False, "/boot", "/boot"),
+            (False, "/boot/vmlinuz-6.8.0", "/boot/vmlinuz-6.8.0"),
+            (False, "/usr/share/grub/unicode.pf2", "/usr/share/grub/unicode.pf2"),
+            (True, "/", ""),
+            (True, "/boot", ""),
+            (True, "/boot/", ""),
+            (True, "/boot/vmlinuz-6.8.0", "/vmlinuz-6.8.0"),
+            (True, "/boot/grub/unicode.pf2", "/grub/unicode.pf2"),
+            (True, "/booted/foo", "/booted/foo"),
+            (True, "/usr/share/grub/unicode.pf2", "/usr/share/grub/unicode.pf2"),
+        ],
+    )
+    def test_mkrelpath_answers(self, dedicated_boot, path, expected):
+        env = dict(os.environ)
+        if dedicated_boot:
+            env["IMAGECRAFT_DEDICATED_BOOT"] = "1"
+        else:
+            env.pop("IMAGECRAFT_DEDICATED_BOOT", None)
+
+        res = subprocess.run(
+            [str(_GRUB_MKRELPATH_SHIM_PATH), path],
+            capture_output=True,
+            text=True,
+            env=env,
+            check=True,
+        )
+        assert res.stdout.rstrip("\n") == expected
+
+    def test_mkrelpath_resolves_symlinks(self, tmp_path):
+        target = tmp_path / "target"
+        target.write_text("x")
+        link = tmp_path / "link"
+        link.symlink_to("target")
+
+        res = subprocess.run(
+            [str(_GRUB_MKRELPATH_SHIM_PATH), str(link)],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        assert res.stdout.rstrip("\n") == str(target)
 
 
 class TestGenerateGrubCfg:
@@ -287,8 +342,10 @@ class TestGenerateGrubCfg:
     def test_generate_grub_cfg_preserves_existing_probe_log(self, tmp_path, mocker):
         root_dir = tmp_path / "root"
         (root_dir / "usr/sbin").mkdir(parents=True)
+        (root_dir / "usr/bin").mkdir(parents=True)
         (root_dir / "usr/sbin/grub-probe").touch()
         (root_dir / "usr/sbin/grub-mkconfig").touch()
+        (root_dir / "usr/bin/grub-mkrelpath").touch()
         (root_dir / "tmp").mkdir(parents=True)
         existing_log = root_dir / "tmp/grub-probe-shim.log"
         existing_log.write_text("PREEXISTING_LOG_CONTENT")
@@ -302,6 +359,14 @@ class TestGenerateGrubCfg:
 
         assert existing_log.is_file()
         assert existing_log.read_text() == "PREEXISTING_LOG_CONTENT"
+
+        extra_mounts = mock_chroot.call_args.kwargs["extra_mounts"]
+        mount_by_target = {m._relative_mountpoint: Path(m._src) for m in extra_mounts}
+        assert "/usr/sbin/grub-probe" in mount_by_target
+        assert "/usr/bin/grub-mkrelpath" in mount_by_target
+        assert not mount_by_target["/usr/sbin/grub-probe"].exists()
+        assert mount_by_target["/usr/bin/grub-mkrelpath"] == _GRUB_MKRELPATH_SHIM_PATH
+        assert _GRUB_MKRELPATH_SHIM_PATH.is_file()
 
 
 class TestRenderEarlyCfg:
