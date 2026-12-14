@@ -35,7 +35,9 @@ constraints = [
     { name = "pytz", specifier = ">=2020" },
     { name = "pyyaml", specifier = ">=5.0" },
     { name = "regex", specifier = ">=2021.11.10" },
+    { name = "semver", specifier = ">=3.1.3" },
     { name = "setuptools", specifier = ">=84.1.0" },
+    { name = "soupsieve", marker = "python_full_version >= '3.11.5'", specifier = ">=4.0.0" },
     { name = "sphinx-basic-ng", specifier = ">=1.0.0b1" },
     { name = "starlette", specifier = ">=1.3.1" },
     { name = "tornado", specifier = ">=4.0" },
@@ -111,7 +113,7 @@ version = "4.15.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "soupsieve", version = "2.10", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11.5'" },
-    { name = "soupsieve", version = "3.0.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11.5'" },
+    { name = "soupsieve", version = "4.1.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11.5'" },
     { name = "typing-extensions" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/43/65/318323f98dbee45d42dff61d8f047181bc6f2268a9068cfad035a46be5af/beautifulsoup4-4.15.0.tar.gz", hash = "sha256:288e3ca7d54b06f2ac191970bc275c1939cb46d450b255bf6718b04aa37ab4f7", size = 632571, upload-time = "2026-06-07T16:44:20.453Z" }
@@ -864,9 +866,9 @@ dependencies = [
 
 [package.optional-dependencies]
 apt = [
-    { name = "python-apt", version = "2.7.7+ubuntu5.3", source = { registry = "https://lengau.github.io/python-apt-wheels/simple/" }, marker = "(sys_platform == 'linux' and extra == 'group-10-imagecraft-dev-noble') or (extra == 'group-10-imagecraft-dev-noble' and extra == 'group-10-imagecraft-dev-plucky') or (extra == 'group-10-imagecraft-dev-noble' and extra == 'group-10-imagecraft-dev-questing') or (extra == 'group-10-imagecraft-dev-noble' and extra == 'group-10-imagecraft-dev-resolute') or (extra == 'group-10-imagecraft-dev-noble' and extra == 'group-10-imagecraft-dev-stonking') or (extra == 'group-10-imagecraft-dev-plucky' and extra == 'group-10-imagecraft-dev-questing') or (extra == 'group-10-imagecraft-dev-plucky' and extra == 'group-10-imagecraft-dev-resolute') or (extra == 'group-10-imagecraft-dev-plucky' and extra == 'group-10-imagecraft-dev-stonking') or (extra == 'group-10-imagecraft-dev-questing' and extra == 'group-10-imagecraft-dev-resolute') or (extra == 'group-10-imagecraft-dev-questing' and extra == 'group-10-imagecraft-dev-stonking') or (extra == 'group-10-imagecraft-dev-resolute' and extra == 'group-10-imagecraft-dev-stonking')" },
-    { name = "python-apt", version = "2.9.0+ubuntu1", source = { registry = "https://lengau.github.io/python-apt-wheels/simple/" }, marker = "(sys_platform == 'linux' and extra == 'group-10-imagecraft-dev-plucky') or (extra == 'group-10-imagecraft-dev-noble' and extra == 'group-10-imagecraft-dev-plucky') or (extra == 'group-10-imagecraft-dev-noble' and extra == 'group-10-imagecraft-dev-questing') or (extra == 'group-10-imagecraft-dev-noble' and extra == 'group-10-imagecraft-dev-resolute') or (extra == 'group-10-imagecraft-dev-noble' and extra == 'group-10-imagecraft-dev-stonking') or (extra == 'group-10-imagecraft-dev-plucky' and extra == 'group-10-imagecraft-dev-questing') or (extra == 'group-10-imagecraft-dev-plucky' and extra == 'group-10-imagecraft-dev-resolute') or (extra == 'group-10-imagecraft-dev-plucky' and extra == 'group-10-imagecraft-dev-stonking') or (extra == 'group-10-imagecraft-dev-questing' and extra == 'group-10-imagecraft-dev-resolute') or (extra == 'group-10-imagecraft-dev-questing' and extra == 'group-10-imagecraft-dev-stonking') or (extra == 'group-10-imagecraft-dev-resolute' and extra == 'group-10-imagecraft-dev-stonking')" },
-    { name = "python-apt", version = "3.0.0+ubuntu1", source = { registry = "https://lengau.github.io/python-apt-wheels/simple/" }, marker = "(sys_platform == 'linux' and extra != 'group-10-imagecraft-dev-noble' and extra != 'group-10-imagecraft-dev-plucky') or (extra == 'group-10-imagecraft-dev-noble' and extra == 'group-10-imagecraft-dev-plucky') or (extra == 'group-10-imagecraft-dev-noble' and extra == 'group-10-imagecraft-dev-questing') or (extra == 'group-10-imagecraft-dev-noble' and extra == 'group-10-imagecraft-dev-resolute') or (extra == 'group-10-imagecraft-dev-noble' and extra == 'group-10-imagecraft-dev-stonking') or (extra == 'group-10-imagecraft-dev-plucky' and extra == 'group-10-imagecraft-dev-questing') or (extra == 'group-10-imagecraft-dev-plucky' and extra == 'group-10-imagecraft-dev-resolute') or (extra == 'group-10-imagecraft-dev-plucky' and extra == 'group-10-imagecraft-dev-stonking') or (extra == 'group-10-imagecraft-dev-questing' and extra == 'group-10-imagecraft-dev-resolute') or (extra == 'group-10-imagecraft-dev-questing' and extra == 'group-10-imagecraft-dev-stonking') or (extra == 'group-10-imagecraft-dev-resolute' and extra == 'group-10-imagecraft-dev-stonking')" },
+    { name = "python-apt", version = "2.7.7+ubuntu5.3", source = { registry = "https://lengau.github.io/python-apt-wheels/simple/" }, marker = "sys_platform == 'linux' and extra == 'group-10-imagecraft-dev-noble' or extra == 'group-10-imagecraft-dev-noble' and (extra == 'group-10-imagecraft-dev-plucky' or extra == 'group-10-imagecraft-dev-questing' or extra == 'group-10-imagecraft-dev-resolute' or extra == 'group-10-imagecraft-dev-stonking') or extra == 'group-10-imagecraft-dev-plucky' and (extra == 'group-10-imagecraft-dev-questing' or extra == 'group-10-imagecraft-dev-resolute' or extra == 'group-10-imagecraft-dev-stonking') or extra == 'group-10-imagecraft-dev-questing' and (extra == 'group-10-imagecraft-dev-resolute' or extra == 'group-10-imagecraft-dev-stonking') or extra == 'group-10-imagecraft-dev-resolute' and extra == 'group-10-imagecraft-dev-stonking'" },
+    { name = "python-apt", version = "2.9.0+ubuntu1", source = { registry = "https://lengau.github.io/python-apt-wheels/simple/" }, marker = "sys_platform == 'linux' and extra == 'group-10-imagecraft-dev-plucky' or extra == 'group-10-imagecraft-dev-noble' and (extra == 'group-10-imagecraft-dev-plucky' or extra == 'group-10-imagecraft-dev-questing' or extra == 'group-10-imagecraft-dev-resolute' or extra == 'group-10-imagecraft-dev-stonking') or extra == 'group-10-imagecraft-dev-plucky' and (extra == 'group-10-imagecraft-dev-questing' or extra == 'group-10-imagecraft-dev-resolute' or extra == 'group-10-imagecraft-dev-stonking') or extra == 'group-10-imagecraft-dev-questing' and (extra == 'group-10-imagecraft-dev-resolute' or extra == 'group-10-imagecraft-dev-stonking') or extra == 'group-10-imagecraft-dev-resolute' and extra == 'group-10-imagecraft-dev-stonking'" },
+    { name = "python-apt", version = "3.0.0+ubuntu1", source = { registry = "https://lengau.github.io/python-apt-wheels/simple/" }, marker = "sys_platform == 'linux' and extra != 'group-10-imagecraft-dev-noble' and extra != 'group-10-imagecraft-dev-plucky' or extra == 'group-10-imagecraft-dev-noble' and (extra == 'group-10-imagecraft-dev-plucky' or extra == 'group-10-imagecraft-dev-questing' or extra == 'group-10-imagecraft-dev-resolute' or extra == 'group-10-imagecraft-dev-stonking') or extra == 'group-10-imagecraft-dev-plucky' and (extra == 'group-10-imagecraft-dev-questing' or extra == 'group-10-imagecraft-dev-resolute' or extra == 'group-10-imagecraft-dev-stonking') or extra == 'group-10-imagecraft-dev-questing' and (extra == 'group-10-imagecraft-dev-resolute' or extra == 'group-10-imagecraft-dev-stonking') or extra == 'group-10-imagecraft-dev-resolute' and extra == 'group-10-imagecraft-dev-stonking'" },
 ]
 
 [package.dev-dependencies]
@@ -1977,36 +1979,36 @@ resolution-markers = [
     "python_full_version < '3.11.5'",
 ]
 wheels = [
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp311-cp311-manylinux_2_39_aarch64.whl", hash = "sha256:c1e2b30edbd33664e7545665373396004ee4cb589a600e8454acf59dd1e298d3" },
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp311-cp311-manylinux_2_39_armv7l.whl", hash = "sha256:fbc153b11846b6dded3844f1e0d58119d366cd526c317ed699b65edb428f87ae" },
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp311-cp311-manylinux_2_39_ppc64le.whl", hash = "sha256:7a22840d9e5cbd1c8ed5696a7d2ccf966f00fd6b6bf7ccc4361b8b704657be78" },
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp311-cp311-manylinux_2_39_riscv64.whl", hash = "sha256:595c864c4db8ec1a6142ef57929630f584eab4ef03ce8cbe455c0df51644f098" },
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp311-cp311-manylinux_2_39_s390x.whl", hash = "sha256:5584b26a66e1479d51c65abb8deb922593d3faf77d27be8e841d3173b814b0c6" },
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp311-cp311-manylinux_2_39_x86_64.whl", hash = "sha256:6ce5fba8df7a668d88be62979b1d62598101dbe854e492e9b8ada03fb82d6713" },
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp312-cp312-manylinux_2_39_aarch64.whl", hash = "sha256:d419002a29df47109eda682d42091c5dc1430f602f14b646dae5cd063959add7" },
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp312-cp312-manylinux_2_39_armv7l.whl", hash = "sha256:b23b99c375de891bad6f43d26a29fef25b6a11350c9c6d4c79a36e20352ab8e1" },
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp312-cp312-manylinux_2_39_ppc64le.whl", hash = "sha256:4e614f53081248aad5d86ef3c966c30483b73e9eaf93337ef0bbb6b5a8311940" },
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp312-cp312-manylinux_2_39_riscv64.whl", hash = "sha256:507a9a2f0cb646eca6694c3f4127261ab5099f1692ba9831cc189e9636f74291" },
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp312-cp312-manylinux_2_39_s390x.whl", hash = "sha256:ba4b7478abfb14cec8f0b881bda9a847b8584721aeb99be6e218688e0693429c" },
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp312-cp312-manylinux_2_39_x86_64.whl", hash = "sha256:943cfe5c3222749fc710fba8c630f1ff003ebc52396635e0e191c4bf940ca5eb" },
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp313-cp313-manylinux_2_39_aarch64.whl", hash = "sha256:11604b2a04602342755f5bd0ee85bfc6d8015813260a76c8b35cae43737bb102" },
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp313-cp313-manylinux_2_39_armv7l.whl", hash = "sha256:8acb5ac78a8df9edbd5a45ef5d7485fb9fee1c130588dd4b94b97be9663647bf" },
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp313-cp313-manylinux_2_39_ppc64le.whl", hash = "sha256:b983c92f60b187bb6de8c2f8bc094d0376a19594b3260e87f757cc6dec9d3715" },
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp313-cp313-manylinux_2_39_riscv64.whl", hash = "sha256:5062ac3843a3e0d6a761e9383c9326e08704e5a2c26a4d9efc6a70863f5b13ad" },
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp313-cp313-manylinux_2_39_s390x.whl", hash = "sha256:2f77e3d5fe7aeb444e1ffdd49d9833243f9341023776813bf15ccb0aea871f2c" },
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp313-cp313-manylinux_2_39_x86_64.whl", hash = "sha256:11dcaa67267ce284d5399e814ea76dbc10616dae57ca611ed1f40725f0ca93e6" },
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp314-cp314-manylinux_2_39_aarch64.whl", hash = "sha256:e129f85ed02c436223bd95f5e67aada3668508b1d5c8a80cf01c9c5cf587896f" },
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp314-cp314-manylinux_2_39_armv7l.whl", hash = "sha256:16cafafd55718b124fde035baede6962c0b713532ed9d7892909a9b0d0c6a95a" },
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp314-cp314-manylinux_2_39_ppc64le.whl", hash = "sha256:6e6b7d8977ff96dc4d7dd3de6ed36d95d524552e17e0837c81dee71a933e6570" },
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp314-cp314-manylinux_2_39_riscv64.whl", hash = "sha256:2e6174132b67212ef0f03889afe649ab4c44a125ecf188968c4b12492dda5c8d" },
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp314-cp314-manylinux_2_39_s390x.whl", hash = "sha256:d72211a2d0a128be6653cff79626ea74d596a250ac14b830db943c7cf07695ce" },
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp314-cp314-manylinux_2_39_x86_64.whl", hash = "sha256:5122fea78470edd319285d0c6380125fbdd6a9981c9572b9714b7f4805c79175" },
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp314-cp314t-manylinux_2_39_aarch64.whl", hash = "sha256:772e6f490c2e7524e310037c94892c6f17561d9e1f8961f7460485da9532f987" },
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp314-cp314t-manylinux_2_39_armv7l.whl", hash = "sha256:5154ea846638fcf7248cf9705e9f5c8c4db5345407e35c7c9f96ada1736285c3" },
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp314-cp314t-manylinux_2_39_ppc64le.whl", hash = "sha256:3fe7fbfc705aebf600f9b86e653a4ba13db12e9d055fb5b8b1de3cd37be2dbfb" },
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp314-cp314t-manylinux_2_39_riscv64.whl", hash = "sha256:b3d4473428b5f379b253beb398871cac9a62c7ac75944607ab0a15c0751a9d53" },
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp314-cp314t-manylinux_2_39_s390x.whl", hash = "sha256:ab1e6dfaf968a346a3e1d57f67ded058cf7bcfdada1783b033af32ece2a7914f" },
-    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-11-21-82/python_apt-2.7.7+ubuntu5.3-cp314-cp314t-manylinux_2_39_x86_64.whl", hash = "sha256:0adaed7cccc70d5a1154b0be993276cd5000c50b7d37d401b360427b958c9f5b" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp311-cp311-manylinux_2_39_aarch64.whl", hash = "sha256:a97f43dd8601e7046e4a30bfc432ac10c22fb98134a2261cd4c1162a72ed3972" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp311-cp311-manylinux_2_39_armv7l.whl", hash = "sha256:dc59737b6a03441dd0283c8dff681fa37d3f3d2441c503cbc93748be78fde63c" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp311-cp311-manylinux_2_39_ppc64le.whl", hash = "sha256:b4d52c7c43717bcb4d1797ac8d3ea05111037dda14afbcd399a75585cd0cc83a" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp311-cp311-manylinux_2_39_riscv64.whl", hash = "sha256:6bdd190f1d6546b8842c1ded0cc7aed851b7664a097746ad1045bbdbb806b0c7" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp311-cp311-manylinux_2_39_s390x.whl", hash = "sha256:8bd22b4909ee1b5fb2730822e81f998d384028c03ab98eba89bd653b6a6cdb07" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp311-cp311-manylinux_2_39_x86_64.whl", hash = "sha256:72c9702a02f5acef5a0eba1276db4756a58f41bce4295253f7ac029f43a7b891" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp312-cp312-manylinux_2_39_aarch64.whl", hash = "sha256:f161a12ab1699941dcab1d3794d89f747c291a9ae88d11d27c29f1af37d6dbe6" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp312-cp312-manylinux_2_39_armv7l.whl", hash = "sha256:c4cc1cccf00c0dbe383b69d5dd7579d57ce9d7fee75a78ae6840e19fc520251a" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp312-cp312-manylinux_2_39_ppc64le.whl", hash = "sha256:e94c2e9dd4f6167d418a4c491f1ebb9d0102d94a277dfd44b6ce24da4163edd6" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp312-cp312-manylinux_2_39_riscv64.whl", hash = "sha256:97059cabfb8d2cc6c159e948a47dbcd3c9eb074945102fe866d6e71321e2c225" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp312-cp312-manylinux_2_39_s390x.whl", hash = "sha256:0260eada7881359819701ff8fc2fb3bf17b1d3eab798ab741bb4864376ea5539" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp312-cp312-manylinux_2_39_x86_64.whl", hash = "sha256:1e3362c9e7bb75519abc170574783f61e7d825ddb317f34e1b8872029ab7cc28" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp313-cp313-manylinux_2_39_aarch64.whl", hash = "sha256:40ff46d2c9e4f1ad22b025911c3982f4d52cb0b8d34b4d6ce1c1a740043c3861" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp313-cp313-manylinux_2_39_armv7l.whl", hash = "sha256:5fb4f74da391f0a66675b55fe6b4fe5c312d49ad443b471fdafe427a2babcbbc" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp313-cp313-manylinux_2_39_ppc64le.whl", hash = "sha256:03be5d14ff1a601e6a3c77d3f0b959681c7d30328a570fbd8b0e842a24abd8d6" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp313-cp313-manylinux_2_39_riscv64.whl", hash = "sha256:2c83594976186dc61f2300aacdafcc075b2e82ccdc6452a68f20fc13e245b2db" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp313-cp313-manylinux_2_39_s390x.whl", hash = "sha256:c5fa8c0aa591c3af2b374bdd010e670fc448eb6a52cf1e1764fc43f4ae78924c" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp313-cp313-manylinux_2_39_x86_64.whl", hash = "sha256:d341d39651cfbc4d909b11f607a36bd8b4ea23715e46a5251e2f035434e7f19b" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp314-cp314-manylinux_2_39_aarch64.whl", hash = "sha256:85dbbef586266737466869bba5cf4dd91bfab0ea360928df72ee7f7d3c4e956f" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp314-cp314-manylinux_2_39_armv7l.whl", hash = "sha256:2b077795cda00a6f5e5d4c0d938b4140fc70c8366353d7a89911c42179ad7516" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp314-cp314-manylinux_2_39_ppc64le.whl", hash = "sha256:abf5f7a33a3921ccc0875887cb49fce38013d466200bde3cd4fff4b2357fb26c" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp314-cp314-manylinux_2_39_riscv64.whl", hash = "sha256:a7631e1f2bd2b58d0e154678286900cc46a202e437ea1169443cc7239cd27f67" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp314-cp314-manylinux_2_39_s390x.whl", hash = "sha256:53e5684235a8eb997be8d79993aeaf18c0ed15fcf1861e42e7dbbcd19970a2af" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp314-cp314-manylinux_2_39_x86_64.whl", hash = "sha256:11fe8fa2fbbb53e6c43266947dbdf5f5b1180fcb60209ed20fbbe74be00964aa" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp314-cp314t-manylinux_2_39_aarch64.whl", hash = "sha256:c6b7c624487a5fb16b0c88573426e212e9e4c9d5ce8ff8c8fe83e19b299a0f87" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp314-cp314t-manylinux_2_39_armv7l.whl", hash = "sha256:2195c6281742d97b329057844c32ae2e7fb29cf72b9a5a80ef0f57a4904af348" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp314-cp314t-manylinux_2_39_ppc64le.whl", hash = "sha256:570760430f0e06719c2efbcf12d2ba3273f99b11c7dad57095796a0d7411f923" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp314-cp314t-manylinux_2_39_riscv64.whl", hash = "sha256:da847e258b5196f5400ed43f13f74e8e0c5e6edda3686a9e087c1ecb6fe4d66f" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp314-cp314t-manylinux_2_39_s390x.whl", hash = "sha256:e29be68b556c18836c90c750a60227b2ca9d871c60e97425fd883e4d1108b921" },
+    { url = "https://github.com/lengau/python-apt-wheels/releases/download/2026-12-05-84/python_apt-2.7.7+ubuntu5.3-cp314-cp314t-manylinux_2_39_x86_64.whl", hash = "sha256:ef28e76efce7b2e372160a0319abc81cf35706a49ed6312699ff95b942416b05" },
 ]
 
 [[package]]
@@ -2327,11 +2329,11 @@ wheels = [
 
 [[package]]
 name = "semver"
-version = "3.1.0"
+version = "3.2.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/92/f5/e1dfe8e1d91c54ce212fd93916eb01fd1c590f413be0a0978c39a97aa1bb/semver-3.1.0.tar.gz", hash = "sha256:14bc073439513d7773662a338f4db9829cf16c12b74b9568e2d2689975fbd7fc", size = 304162, upload-time = "2026-09-12T18:38:14.045Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/1c/4c/2a055b8b795e8df3c21f72a2a2ba0fb5e3b740d70d271add8738f1c67036/semver-3.2.1.tar.gz", hash = "sha256:0758c6e930eaa92d1fa6522cdfaed9f1d7d960e969e690a9438bbcf87fbe8cde", size = 298720, upload-time = "2026-12-06T07:29:12.889Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/be/02/bce7a1d70e9d0f6ea8623c16386138c251b5855af6cd3a11433d3fba4e66/semver-3.1.0-py3-none-any.whl", hash = "sha256:6e4998f8b4762acdfea85f9bfd5b4032e0bb50038dc04bf82011b42d5d1145c5", size = 18783, upload-time = "2026-09-12T18:38:12.457Z" },
+    { url = "https://files.pythonhosted.org/packages/3f/13/2c23d0ff6afa5e70478bf372a5e2e6289aafb45d9719c4bdaaf5763d25c1/semver-3.2.1-py3-none-any.whl", hash = "sha256:51f2a9e3d7104549ee62a6e8951a9bcec81d4b9b99b4525b268ce2d42f137278", size = 20346, upload-time = "2026-12-06T07:29:11.247Z" },
 ]
 
 [[package]]
@@ -2396,7 +2398,7 @@ wheels = [
 
 [[package]]
 name = "soupsieve"
-version = "3.0.3"
+version = "4.1.4"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
     "python_full_version == '3.14.*'",
@@ -2404,9 +2406,9 @@ resolution-markers = [
     "python_full_version == '3.12.*'",
     "python_full_version >= '3.11.5' and python_full_version < '3.12'",
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/5e/77/2dcfa996b01702ab8fd0763d84098f6a640d6162a328f1c04c2697579a1a/soupsieve-3.0.3.tar.gz", hash = "sha256:7dcf6022eed0399eb9934a75e020148f7a2024c37b7dfcd3cf2c5505d69c364e", size = 115923, upload-time = "2026-10-12T13:21:17.696Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/0c/68/ea74670eae744f7da505778c4e555dbd7b59bf4458342f56fded9fac09f0/soupsieve-4.1.4.tar.gz", hash = "sha256:9f12cb9fabef3bbde8eea07539412512960fe2320d67834b3c5be71d9aea522f", size = 189763, upload-time = "2026-12-01T16:02:51.365Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/49/ca/f639c80449997b88aba7bc9705d25dd76cc0844f45f187862fd8f8bb18fa/soupsieve-3.0.3-py3-none-any.whl", hash = "sha256:fa30e3ba4809cb81ce1f3209f2fbe3e779fc445f0439bc147a0d7c4601743f21", size = 41705, upload-time = "2026-10-12T13:21:16.474Z" },
+    { url = "https://files.pythonhosted.org/packages/e6/50/3ff53ec2d16bac3a7b21def7c2773a32a5aebe45d01c6adf96b685cb6504/soupsieve-4.1.4-py3-none-any.whl", hash = "sha256:03bbb16915c1e13a4746fdc84a97e5999888aae3208516604d7bfc786aba0aef", size = 62119, upload-time = "2026-12-01T16:02:49.801Z" },
 ]
 
 [[package]]
