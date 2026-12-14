@@ -51,13 +51,18 @@ def require_chroot_binary(
     )
 
 
-def run_checked(cmd: list[str]) -> subprocess.CompletedProcess[str]:
+def run_checked(
+    cmd: list[str], *, extra_env: dict[str, str] | None = None
+) -> subprocess.CompletedProcess[str]:
     """Run a command with a restricted PATH, capturing output.
 
     :raises errors.BootloaderError: If the command exits non-zero.
     """
+    env = {"PATH": _CHROOT_PATH}
+    if extra_env:
+        env.update(extra_env)
     try:
-        return run(cmd[0], *cmd[1:], env={"PATH": _CHROOT_PATH})
+        return run(cmd[0], *cmd[1:], env=env)
     except subprocess.CalledProcessError as err:
         raise errors.BootloaderError(
             f"Command {' '.join(cmd)!r} failed: "
