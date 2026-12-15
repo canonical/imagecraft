@@ -16,6 +16,7 @@ import subprocess
 
 import pytest
 from craft_cli.errors import CraftError
+from craft_cli.pytest_plugin import raises_craft_error
 from imagecraft.errors import MBRPartitionError
 from imagecraft.models.volume import MBRVolume
 from imagecraft.pack import diskutil, gptutil, mbrutil
@@ -212,13 +213,14 @@ def test_create_mbr_layout_sfdisk_failure_raises(mocker, tmp_path, volume):
         returncode=1, cmd=["sfdisk"], stderr="sfdisk: bad input"
     )
 
-    with pytest.raises(MBRPartitionError, match="failed to write") as exc_info:
+    with raises_craft_error(
+        MBRPartitionError, match="failed to write", details=r"^sfdisk: bad input$"
+    ):
         mbrutil._create_mbr_layout(
             imagepath=tmp_path / "image.img",
             sector_size=512,
             layout=volume,
         )
-    assert exc_info.value.details == "sfdisk: bad input"
 
 
 def test_create_mbr_layout_extended_partitions(mocker, tmp_path):
@@ -279,16 +281,17 @@ def test_create_mbr_layout_boot_in_logical_raises(tmp_path):
         ],
     }
     layout = MBRVolume.unmarshal(spec)
-    with pytest.raises(MBRPartitionError, match="system-boot") as exc_info:
+    with raises_craft_error(
+        MBRPartitionError,
+        match="system-boot",
+        details=r"^Offending partitions: boot$",
+        resolution=r"^Move boot to one of the first 3 partition slots\.$",
+    ) as exc_info:
         mbrutil._create_mbr_layout(
             imagepath=tmp_path / "image.img",
             sector_size=512,
             layout=layout,
         )
-    assert exc_info.value.details == "Offending partitions: boot"
-    assert (
-        exc_info.value.resolution == "Move boot to one of the first 3 partition slots."
-    )
     assert exc_info.value.logpath_report is False
     assert exc_info.value.reportable is False
 
@@ -417,9 +420,10 @@ def test_verify_partition_tables_raises_on_sfdisk_failure(mocker, tmp_path):
         returncode=1, cmd=["sfdisk"], stderr="sfdisk: cannot open"
     )
 
-    with pytest.raises(MBRPartitionError, match="failed to read") as exc_info:
+    with raises_craft_error(
+        MBRPartitionError, match="failed to read", details=r"^sfdisk: cannot open$"
+    ):
         mbrutil.verify_partition_tables(imagepath)
-    assert exc_info.value.details == "sfdisk: cannot open"
 
 
 # MBR partitions have no names, so slices come from the numbers in the node names
