@@ -16,6 +16,7 @@ from unittest.mock import ANY, call
 
 import pytest
 from craft_cli import CraftError
+from craft_cli.pytest_plugin import raises_craft_error
 from imagecraft.models import FileSystem
 from imagecraft.pack import diskutil
 
@@ -192,7 +193,7 @@ def test_format_device_vfat_with_volume_id(mocker, content, device):
 def test_format_device_missing_device(tmp_path):
     """format_device raises CraftError when the device does not exist."""
     missing = tmp_path / "nonexistent"
-    with pytest.raises(CraftError, match="does not exist"):
+    with raises_craft_error(CraftError, match="does not exist"):
         diskutil.format_device(
             device_path=missing,
             fstype=FileSystem.EXT4,

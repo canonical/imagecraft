@@ -87,7 +87,10 @@ done
 echo "device=$device target=$target path=$path" >> %(shim_log)s
 case "$target" in
   device)
-    if [ "$path" = "/boot" ]; then echo "%(boot_device)s"; else echo "%(root_device)s"; fi
+    case "$path" in
+      /boot|/boot/*) echo "%(boot_device)s" ;;
+      *) echo "%(root_device)s" ;;
+    esac
     ;;
   fs) echo "ext2" ;;
   fs_uuid)
@@ -99,9 +102,15 @@ esac
 exit 0
 """
 
+_GRUB_MKRELPATH_SHIM_PATH = Path(__file__).parent / "grub-mkrelpath-shim.sh"
+
 
 def _generate_grub_cfg_in_chroot(
-    *, grub_defaults: str, root_uuid: str, boot_uuid: str | None
+    *,
+    grub_defaults: str,
+    root_uuid: str,
+    boot_uuid: str | None,
+    dedicated_boot: bool = False,
 ) -> str:
     """Generate grub.cfg inside the chroot and return mkconfig's output.
 
@@ -143,7 +152,10 @@ def _generate_grub_cfg_in_chroot(
         created.append(by_uuid_boot)
     try:
         Path("/boot/grub").mkdir(parents=True, exist_ok=True)
-        proc = run_checked(["grub-mkconfig", "-o", "/boot/grub/grub.cfg"])
+        extra_env = {"IMAGECRAFT_DEDICATED_BOOT": "1"} if dedicated_boot else None
+        proc = run_checked(
+            ["grub-mkconfig", "-o", "/boot/grub/grub.cfg"], extra_env=extra_env
+        )
         return (proc.stdout + proc.stderr).strip()
     finally:
         for path in created:
@@ -262,6 +274,9 @@ def generate_grub_cfg(
     probe_rel = require_chroot_binary(
         root_dir, "grub-probe", extra_search_dirs=extra_search_dirs
     )
+    mkrelpath_rel = require_chroot_binary(
+        root_dir, "grub-mkrelpath", extra_search_dirs=extra_search_dirs
+    )
 
     root_uuid_str = str(root_uuid)
     boot_uuid_str = str(boot_uuid or root_uuid)
@@ -306,7 +321,13 @@ def generate_grub_cfg(
             src=str(shim_path),
             relative_mountpoint=f"/{probe_rel}",
             options=["--bind"],
-        )
+        ),
+        Mount(
+            fstype=None,
+            src=str(_GRUB_MKRELPATH_SHIM_PATH),
+            relative_mountpoint=f"/{mkrelpath_rel}",
+            options=["--bind"],
+        ),
     ]
     chroot = build_prime_chroot(
         root_dir,
@@ -320,6 +341,7 @@ def generate_grub_cfg(
             grub_defaults=grub_defaults,
             root_uuid=root_uuid_str,
             boot_uuid=boot_uuid_str if boot_uuid is not None else None,
+            dedicated_boot=boot_dir is not None,
         )
     finally:
         shim_path.unlink(missing_ok=True)
