@@ -43,14 +43,16 @@ jobs:
     needs: filter
     permissions:
       contents: read
-    # Always scan on main; on other branches, only scan when dependency or
-    # release-note files changed. The job is skipped (neutral) otherwise.
-    if: >-
-      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
-      needs.filter.outputs.dependencies == 'true'
+    # Scan on main, and on other branches only when dependency or release-note
+    # files changed. Build artefacts always runs; only the OSV scan is gated.
     uses: canonical/starflow/.github/workflows/scan-python.yaml@main
     with:
       osv-extra-args: "--config=osv-scanner.toml"
+      osv-scan-enabled: >-
+        ${{
+          (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+          needs.filter.outputs.dependencies == 'true'
+        }}
       osv-exclude-paths: |
         docs
       uv-export-no-groups: |
