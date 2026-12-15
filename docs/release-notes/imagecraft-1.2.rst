@@ -79,6 +79,15 @@ Projects are now initialized with the ``ubuntu@26.04`` build base. To use the
 ``ubuntu@24.04`` build base, run ``imagecraft init --base=ubuntu@24.04``
 
 
+Archive components in the mmdebstrap plugin
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The mmdebstrap plugin accepts ``mmdebstrap-components``.
+Use it to install packages from an archive component other than ``main``,
+such as ``universe``. Projects that leave the key unset still bootstrap with
+``mmdebstrap``'s default component, ``main``.
+
+
 Feature deprecations
 --------------------
 
