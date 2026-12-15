@@ -15,7 +15,7 @@ permissions:
 jobs:
   filter:
     name: Check changed paths
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     outputs:
       dependencies: ${{ steps.filter.outputs.dependencies }}
     steps:
@@ -43,10 +43,10 @@ jobs:
     needs: filter
     permissions:
       contents: read
-    # Only scan on pushes to main that touch dependencies or release notes;
-    # the job is skipped (neutral) otherwise.
+    # Always scan on main; on other branches, only scan when dependency or
+    # release-note files changed. The job is skipped (neutral) otherwise.
     if: >-
-      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
       needs.filter.outputs.dependencies == 'true'
     uses: canonical/starflow/.github/workflows/scan-python.yaml@main
     with:
