@@ -489,6 +489,22 @@ def test_deprecated_partition_number_alias(mocker):
     )
 
 
+def test_number_does_not_warn_deprecation(emitter):
+    structure = GPTStructureItem.model_validate(
+        {
+            "name": "rootfs",
+            "role": "system-data",
+            "type": "0FC63DAF-8483-4772-8E79-3D69D8477DE4",
+            "filesystem": "ext4",
+            "size": "0",
+            "number": 1,
+        }
+    )
+
+    assert structure.number == 1
+    emitter.assert_no_warning("'partition-number' is deprecated; use 'number' instead.")
+
+
 def test_partition_number_is_not_in_gpt_structure_schema():
     properties = GPTStructureItem.model_json_schema()["properties"]
 

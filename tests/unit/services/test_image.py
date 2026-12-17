@@ -257,7 +257,7 @@ def test_attach_images_raises_on_partial_volume_attach(
         image_service.attach_images()
 
 
-def test_detach_images_unmounts_managers(image_service, project_dir, mocker):
+def test_detach_images_unmounts_managers(image_service, project_dir, mocker, emitter):
     mock_vdev = mocker.Mock()
     mock_vdev.unmount = mocker.Mock()
     image_service._vdev_managers = {"pc": mock_vdev}
@@ -266,18 +266,20 @@ def test_detach_images_unmounts_managers(image_service, project_dir, mocker):
 
     mock_vdev.unmount.assert_called_once_with()
     assert image_service._vdev_managers == {}
+    emitter.assert_no_warning("Failed to unmount the virtual devices of .*", regex=True)
 
 
-def test_detach_images_warns_on_failure(image_service, project_dir, mocker):
+def test_detach_images_warns_on_failure(image_service, project_dir, mocker, emitter):
     """A failing unmount is reported, not raised, and manager is retained for retry."""
     mock_vdev = mocker.Mock()
     mock_vdev.unmount.side_effect = errors.MountError("device is busy")
     image_service._vdev_managers = {"pc": mock_vdev}
-    mock_warning = mocker.patch("imagecraft.services.image.emit.warning")
 
     image_service.detach_images()
 
-    assert "device is busy" in mock_warning.call_args[0][0]
+    emitter.assert_warning(
+        "Failed to unmount the virtual devices of pc: device is busy"
+    )
     assert image_service._vdev_managers == {"pc": mock_vdev}
 
     # Subsequent successful unmount clears the manager
