@@ -91,7 +91,7 @@ slug = "docs/imagecraft"
 #########################
 
 # Use RTD canonical URL to ensure duplicate pages have a specific canonical URL
-html_baseurl = f"{ogp_site_url}/{release}/"
+html_baseurl = f"{ogp_site_url}/latest/" if release == "dev" else f"{ogp_site_url}/{major}/"
 
 # sphinx-sitemap uses html_baseurl to generate the full URL for each page:
 sitemap_url_scheme = "{link}"
