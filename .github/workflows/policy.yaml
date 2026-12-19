@@ -7,7 +7,31 @@ on:
       - hotfix/*
       - work/check-policy # For development
 
+permissions:
+  actions: read
+  contents: read
+  pull-requests: read
+
 jobs:
+  filter:
+    name: Check changed paths
+    runs-on: ubuntu-slim
+    outputs:
+      dependencies: ${{ steps.filter.outputs.dependencies }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Check for dependency changes
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          filters: |
+            dependencies:
+              - pyproject.toml
+              - osv-scanner.toml
+              - docs/release-notes/**
   policy:
     permissions:
       actions: read
@@ -16,11 +40,19 @@ jobs:
     uses: canonical/starflow/.github/workflows/policy.yaml@main
   python-scans:
     name: Security scan
+    needs: filter
     permissions:
       contents: read
+    # Scan on main, and on other branches only when dependency or release-note
+    # files changed. Build artefacts always runs; only the OSV scan is gated.
     uses: canonical/starflow/.github/workflows/scan-python.yaml@main
     with:
       osv-extra-args: "--config=osv-scanner.toml"
+      osv-scan-enabled: >-
+        ${{
+          (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+          needs.filter.outputs.dependencies == 'true'
+        }}
       osv-exclude-paths: |
         docs
       uv-export-no-groups: |
