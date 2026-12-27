@@ -16,12 +16,17 @@
 
 """The mmdebstrap plugin."""
 
+import re
 from typing import Literal, cast
 
 import distro
 from craft_parts.plugins import Plugin
 from craft_parts.plugins.properties import PluginProperties
+from pydantic import field_validator
 from typing_extensions import override
+
+# Apt archive component names: lowercase, starting with a letter or digit.
+_COMPONENT_PATTERN = re.compile(r"^[a-z0-9][a-z0-9+.-]*$")
 
 
 class MmdebstrapPluginProperties(PluginProperties, frozen=True):
@@ -43,6 +48,21 @@ class MmdebstrapPluginProperties(PluginProperties, frozen=True):
         "standard",
     ] = "apt"
     mmdebstrap_packages: list[str] = []
+    mmdebstrap_components: list[str] = []
+
+    @field_validator("mmdebstrap_components")
+    @classmethod
+    def _validate_components(cls, components: list[str]) -> list[str]:
+        invalid = [
+            name for name in components if _COMPONENT_PATTERN.fullmatch(name) is None
+        ]
+        if invalid:
+            quoted = ", ".join(repr(name) for name in invalid)
+            raise ValueError(
+                f"Invalid mmdebstrap-components entries: {quoted}. "
+                "Use lowercase archive component names such as 'main' or 'universe'."
+            )
+        return components
 
 
 class MmdebstrapPlugin(Plugin):
@@ -61,6 +81,11 @@ class MmdebstrapPlugin(Plugin):
     - mmdebstrap-packages
       (list of strings)
       Additional packages to include in the bootstrap.
+
+    - mmdebstrap-components
+      (list of strings)
+      Archive components to enable, such as 'main' and 'universe'.
+      If unset, mmdebstrap's default (main) is used.
     """
 
     properties_class = MmdebstrapPluginProperties
@@ -92,6 +117,9 @@ class MmdebstrapPlugin(Plugin):
             f"--variant={options.mmdebstrap_variant}",
             "--format=dir",
         ]
+
+        if options.mmdebstrap_components:
+            cmd.append(f"--components={','.join(options.mmdebstrap_components)}")
 
         if options.mmdebstrap_packages:
             cmd.append(f"--include={','.join(options.mmdebstrap_packages)}")

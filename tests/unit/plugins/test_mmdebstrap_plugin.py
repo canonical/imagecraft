@@ -22,6 +22,7 @@ from imagecraft.plugins.mmdebstrap_plugin import (
     MmdebstrapPlugin,
     MmdebstrapPluginProperties,
 )
+from pydantic import ValidationError
 
 
 @pytest.fixture
@@ -67,7 +68,29 @@ def test_get_build_commands_packages(part_info):
         {"mmdebstrap-suite": "noble", "mmdebstrap-packages": ["curl"]}
     )
     plugin = MmdebstrapPlugin(properties=properties, part_info=part_info)
-    assert "--include=curl" in plugin.get_build_commands()[0]
+    command = plugin.get_build_commands()[0]
+    assert "--include=curl" in command
+    assert "--components" not in command
+
+
+def test_get_build_commands_components(part_info):
+    properties = MmdebstrapPluginProperties.unmarshal(
+        {
+            "mmdebstrap-suite": "noble",
+            "mmdebstrap-components": ["main", "universe"],
+            "mmdebstrap-packages": ["cowsay"],
+        }
+    )
+    plugin = MmdebstrapPlugin(properties=properties, part_info=part_info)
+    command = plugin.get_build_commands()[0]
+    assert "--components=main,universe" in command
+    assert "--include=cowsay" in command
+
+
+@pytest.mark.parametrize("component", ["Universe", "main universe", "nonfree!", ""])
+def test_components_reject_invalid_names(component):
+    with pytest.raises(ValidationError, match="Invalid mmdebstrap-components"):
+        MmdebstrapPluginProperties.unmarshal({"mmdebstrap-components": [component]})
 
 
 def test_get_suite(part_info, mocker):
